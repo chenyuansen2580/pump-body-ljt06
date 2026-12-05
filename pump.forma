@@ -1,0 +1,125 @@
+units("mm")
+
+# ============================================================
+# LJT06.12 泵体（HT200）  合肥工业大学
+# 坐标系：X=宽度   Y=轴向(0 前端面 .. 65 后端面)   Z=高度(底面 0)
+# 依据：主视图总宽 84 / 右视图中心距 71、下腔中心高 92 / A-A 总长 65
+# 上腔 R42(φ84, Z=163)  下腔 R38(φ76, Z=92)  总高 205
+# ============================================================
+
+# ---- 上腔外形 φ84（R42，壁厚 12）----
+p_upper = cyl(42,65,segs=72,axis=y) | move(0,32.5,163)
+
+# ---- 下腔外形 φ76（R38，壁厚 8）----
+p_lower = cyl(38,65,segs=72,axis=y) | move(0,32.5,92)
+
+# ---- 中腰连接 φ42（主视图 42H8）----
+p_web = cyl(21,65,segs=48,axis=y) | move(0,32.5,127)
+
+# ---- 下腔到底座颈部 φ38 ----
+p_neck = cyl(19,52,segs=48,axis=z) | move(0,29,34)
+
+# ---- 安装底座 108×58×10（B-B 剖）----
+p_base = box(108,58,10) | move(0,29,5)
+
+p_body = p_upper
+  | add(p_lower)
+  | add(p_web)
+  | add(p_neck)
+  | add(p_base)
+units("mm")
+
+# ============================================================
+# 20_holes — 腔体 / 轴孔 / 台阶 / 法兰螺孔 / 销孔 / 底座孔 / 油口
+# ============================================================
+
+# ---- 上腔齿轮室 φ60（R30），自前端面 y=0 深 35 ----
+h_up_cav = cyl(30,35,segs=72,axis=y) | move(0,17.5,163)
+# 上腔后端过渡 φ52，深 7（y 35..42）
+h_up_step = cyl(26,7,segs=72,axis=y) | move(0,38.5,163)
+
+# ---- 下腔齿轮室 φ60，深 35 ----
+h_lo_cav = cyl(30,35,segs=72,axis=y) | move(0,17.5,92)
+h_lo_step = cyl(26,7,segs=72,axis=y) | move(0,38.5,92)
+
+# ---- 后段轴孔 y=42..65 ----
+h_up_bore = cyl(12.5,23,axis=y) | move(0,53.5,163)
+h_lo_bore = cyl(9,23,axis=y) | move(0,53.5,92)
+
+# ---- 上腔后端 M27×1.5（v1 以 φ27 光孔代）----
+h_up_thr = cyl(13.5,20,axis=y) | move(0,55,163)
+# ---- 下腔后端 φ30 台阶孔 ----
+h_lo_thr = cyl(15,20,axis=y) | move(0,55,92)
+
+# ---- 上腔法兰 4×M6（分布圆 φ72，45° 均布，深 14）----
+h_m6a = cyl(2.5,14,axis=y) | move(25.456,7,188.456)
+h_m6b = cyl(2.5,14,axis=y) | move(-25.456,7,188.456)
+h_m6c = cyl(2.5,14,axis=y) | move(-25.456,7,137.544)
+h_m6d = cyl(2.5,14,axis=y) | move(25.456,7,137.544)
+
+# ---- 下腔法兰 4×M6（分布圆 φ68，45° 均布）----
+h_m6e = cyl(2.5,14,axis=y) | move(24.042,7,116.042)
+h_m6f = cyl(2.5,14,axis=y) | move(-24.042,7,116.042)
+h_m6g = cyl(2.5,14,axis=y) | move(-24.042,7,67.958)
+h_m6h = cyl(2.5,14,axis=y) | move(24.042,7,67.958)
+
+# ---- 2×φ5H7 销孔（上腔分布圆 φ72，0°/180°）----
+h_pin_l = cyl(2.5,16,axis=y) | move(-36,8,163)
+h_pin_r = cyl(2.5,16,axis=y) | move(36,8,163)
+
+# ---- 底座 2×φ11 通孔（间距 80）----
+h_base_l = cyl(5.5,12,axis=z) | move(-40,29,5)
+h_base_r = cyl(5.5,12,axis=z) | move(40,29,5)
+# ---- 2×φ22 沉孔（自顶面深 6）----
+h_cb_l = cyl(11,12,axis=z) | move(-40,29,10)
+h_cb_r = cyl(11,12,axis=z) | move(40,29,10)
+
+# ---- 侧面 Rp3/8 油口（X 向，底孔 φ15 深 14）----
+h_rp = cyl(7.5,16,axis=x) | move(44,32.5,127)
+
+p_pump = p_body
+  | cut(h_up_cav)
+  | cut(h_up_step)
+  | cut(h_lo_cav)
+  | cut(h_lo_step)
+  | cut(h_up_bore)
+  | cut(h_lo_bore)
+  | cut(h_up_thr)
+  | cut(h_lo_thr)
+  | cut(h_m6a) | cut(h_m6b) | cut(h_m6c) | cut(h_m6d)
+  | cut(h_m6e) | cut(h_m6f) | cut(h_m6g) | cut(h_m6h)
+  | cut(h_pin_l) | cut(h_pin_r)
+  | cut(h_base_l) | cut(h_base_r)
+  | cut(h_cb_l) | cut(h_cb_r)
+  | cut(h_rp)
+
+# ---- 清理场景中的中间体 ----
+del("h_up_cav")
+del("h_up_step")
+del("h_lo_cav")
+del("h_lo_step")
+del("h_up_bore")
+del("h_lo_bore")
+del("h_up_thr")
+del("h_lo_thr")
+del("h_m6a")
+del("h_m6b")
+del("h_m6c")
+del("h_m6d")
+del("h_m6e")
+del("h_m6f")
+del("h_m6g")
+del("h_m6h")
+del("h_pin_l")
+del("h_pin_r")
+del("h_base_l")
+del("h_base_r")
+del("h_cb_l")
+del("h_cb_r")
+del("h_rp")
+del("p_lower")
+del("p_upper")
+del("p_web")
+del("p_neck")
+del("p_base")
+del("p_body")
